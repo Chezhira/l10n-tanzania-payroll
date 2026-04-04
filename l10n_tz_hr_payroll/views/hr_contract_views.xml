@@ -25,7 +25,7 @@
                             <field name="tz_total_loan_balance" readonly="1"/>
                             <field name="tz_monthly_loan_deduction" readonly="1"/>
                             <div colspan="2">
-                                <button name="%(action_hr_loan)d"
+                                <button name="%(l10n_tz_hr_payroll.action_hr_loan)d"
                                         type="action"
                                         string="View Loans &amp; Advances →"
                                         class="btn btn-link"/>

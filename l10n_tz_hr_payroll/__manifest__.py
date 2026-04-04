@@ -12,7 +12,7 @@ Statutory payroll compliance for Tanzania covering:
 
 TRA:
 - PAYE progressive 5-band scale (ITA 2004 as amended)
-- SDL 4.5% employer levy
+- SDL 3.5% employer levy (reduced from 4.5% per Finance Act 2023, effective July 2023)
 - Remittance: 7th of following month
 
 NSSF:
@@ -39,6 +39,7 @@ Loans & Advances:
     ],
     "data": [
         "security/ir.model.access.csv",
+        "data/sequences.xml",
         "data/hr.salary.rule.category.csv",
         "data/hr.payroll.structure.type.xml",
         "data/hr.payroll.structure.xml",

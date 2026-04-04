@@ -101,7 +101,7 @@ result = round(contract.wage * (worked / total), 2) if total else contract.wage
 
         <!-- ─── EMPLOYEE DEDUCTIONS ───────────────────────────────── -->
 
-        <!-- PAYE — corrected formula matching TRA Excel standard -->
+        <!-- PAYE — net-of-NSSF basis per TRA practice -->
         <record id="l10n_tz_rule_paye" model="hr.salary.rule">
             <field name="name">PAYE (Income Tax)</field>
             <field name="code">TZ_PAYE</field>
@@ -112,39 +112,40 @@ result = round(contract.wage * (worked / total), 2) if total else contract.wage
             <field name="amount_select">code</field>
             <field name="amount_python_compute">
 # TRA PAYE — Progressive 5-band scale (ITA 2004 as amended)
-# Mirrors standard TRA Excel formula:
-# IF(gross&lt;=270000, 0,
-#   IF(gross&lt;=520000, (gross-270000)*0.08,
-#     IF(gross&lt;=760000, (gross-520000)*0.20 + 20000,
-#       IF(gross&lt;=1000000, (gross-760000)*0.25 + 68000,
-#         (gross-1000000)*0.30 + 128000))))
+# Taxable income = Gross − NSSF employee contribution (10%).
+# NSSF is a mandatory statutory deduction and reduces the PAYE base.
 #
-# Boundary constants:
-#   20,000  = max PAYE in band 270k-520k (250k × 8%)
-#   68,000  = 20,000 + max PAYE in band 520k-760k (240k × 20%)
-#   128,000 = 68,000 + max PAYE in band 760k-1M (240k × 25%)
+# NSSF is computed inline here (not from categories) to avoid
+# sequencing issues — this rule runs before TZ_NSSF_EE (seq 110).
 #
-# ⚠ Verify bands annually — Finance Act 2023/2024 confirmed.
+# TRA PAYE bands (Finance Act 2023/2024 — verify annually):
+#   0        – 270,000  →  0%
+#   270,001  – 520,000  →  8%   (boundary constant:  20,000)
+#   520,001  – 760,000  → 20%   (boundary constant:  68,000)
+#   760,001  – 1,000,000→ 25%   (boundary constant: 128,000)
+#   1,000,001+          → 30%
 
 gross = categories.TZ_GROSS
+nssf_ee = round(gross * 0.10, 2)
+taxable = gross - nssf_ee
 
-if gross &lt;= 270000:
+if taxable &lt;= 270000:
     paye = 0.0
-elif gross &lt;= 520000:
-    paye = (gross - 270000) * 0.08
-elif gross &lt;= 760000:
-    paye = (gross - 520000) * 0.20 + 20000
-elif gross &lt;= 1000000:
-    paye = (gross - 760000) * 0.25 + 68000
+elif taxable &lt;= 520000:
+    paye = (taxable - 270000) * 0.08
+elif taxable &lt;= 760000:
+    paye = (taxable - 520000) * 0.20 + 20000
+elif taxable &lt;= 1000000:
+    paye = (taxable - 760000) * 0.25 + 68000
 else:
-    paye = (gross - 1000000) * 0.30 + 128000
+    paye = (taxable - 1000000) * 0.30 + 128000
 
 result = -round(paye, 2)
 </field>
             <field name="appears_on_payslip">True</field>
             <field name="account_debit" ref="l10n_tz.account_account_212100"/>
             <field name="account_credit" ref="l10n_tz.account_account_520100"/>
-            <field name="note">PAYE withheld from employee. Remit to TRA by 7th of following month.</field>
+            <field name="note">PAYE withheld from employee. Taxable = Gross − NSSF(10%). Remit to TRA by 7th of following month.</field>
         </record>
 
         <!-- NSSF Employee 10% -->
@@ -356,21 +357,24 @@ result = round(categories.TZ_GROSS * wcf_rate, 2)
             <field name="condition_select">none</field>
             <field name="amount_select">code</field>
             <field name="amount_python_compute">
-# PAYE on termination — same progressive bands
+# PAYE on termination — same progressive bands, net-of-NSSF basis
 # Note: statutory severance (ELRA s.42) is PAYE-exempt
-# Only basic + notice + leave are taxable on termination
+# Only basic + notice + leave encashment are taxable on termination
+# NSSF is deducted from taxable base before PAYE (same as regular payroll)
 gross = categories.TZ_BASIC + categories.TZ_ALW
+nssf_ee = round(gross * 0.10, 2)
+taxable = gross - nssf_ee
 
-if gross &lt;= 270000:
+if taxable &lt;= 270000:
     paye = 0.0
-elif gross &lt;= 520000:
-    paye = (gross - 270000) * 0.08
-elif gross &lt;= 760000:
-    paye = (gross - 520000) * 0.20 + 20000
-elif gross &lt;= 1000000:
-    paye = (gross - 760000) * 0.25 + 68000
+elif taxable &lt;= 520000:
+    paye = (taxable - 270000) * 0.08
+elif taxable &lt;= 760000:
+    paye = (taxable - 520000) * 0.20 + 20000
+elif taxable &lt;= 1000000:
+    paye = (taxable - 760000) * 0.25 + 68000
 else:
-    paye = (gross - 1000000) * 0.30 + 128000
+    paye = (taxable - 1000000) * 0.30 + 128000
 
 result = -round(paye, 2)
 </field>

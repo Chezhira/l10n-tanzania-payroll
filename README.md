@@ -164,7 +164,7 @@ For loans and advances: Payroll → Loans & Advances → New
 
 ## Monthly NSSF and SDL Review Schedules
 
-See the [monthly reporting tool](reporting/README.md) for Excel schedules built from confirmed payslip lines.
+See the [payroll reporting tools](reporting/README.md) for monthly and annual Excel schedules built from confirmed payslip lines.
 
 ## Monthly Remittance Checklist
 
@@ -191,7 +191,7 @@ After each payroll run:
 | Feature | Status |
 |---------|--------|
 | PAYE + LWOP + Loans/Advances | ✅ Complete |
-| TRA PAYE P9 annual report | 📋 Planned |
+| Annual PAYE reconciliation | Excel review schedule available |
 | NSSF monthly schedule report | Excel review schedule available |
 | SDL monthly return report | Excel review schedule available |
 | Payslip PDF (TRA format) | 📋 Planned |

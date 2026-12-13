@@ -32,3 +32,23 @@ liability accounts, including any manual adjustments. Payroll Gross is the
 gross rule output. Verify the applicable statutory base, employer eligibility
 and any exceptions separately. These are review workpapers. The live filing
 templates and an Enterprise payslip export remain to be validated.
+
+## Annual PAYE reconciliation
+
+Use the same normalized payslip export and keep the original deduction signs.
+Include `TZ_GROSS` and `TZ_PAYE` for regular payroll and the available
+`TZ_TERM_BASIC`, `TZ_TERM_NOTICE`, `TZ_TERM_LEAVE`, `TZ_TERM_SEV`, and
+`TZ_TERM_PAYE` lines for termination payroll.
+
+```sh
+python reporting/prepare_annual_paye.py payslip-lines.csv annual-paye.xlsx \
+  --company "Demo Company" --year 2026
+```
+
+The calendar year is determined by payslip period end. The workbook reports
+regular and termination amounts separately, reconciles employee and month
+totals to the included payslips, and flags missing calculation lines. Earnings
+columns reflect amounts recorded in payroll and should be reviewed separately
+from taxable income. Observed PAYE totals can be incomplete while exceptions
+remain open. Compare them with the PAYE liability ledger, adjustments and
+remittance evidence. This working paper does not reproduce a TRA filing form.

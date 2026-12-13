@@ -162,6 +162,10 @@ For loans and advances: Payroll → Loans & Advances → New
 
 ---
 
+## Monthly NSSF and SDL Review Schedules
+
+See the [monthly reporting tool](reporting/README.md) for Excel schedules built from confirmed payslip lines.
+
 ## Monthly Remittance Checklist
 
 After each payroll run:
@@ -188,8 +192,8 @@ After each payroll run:
 |---------|--------|
 | PAYE + LWOP + Loans/Advances | ✅ Complete |
 | TRA PAYE P9 annual report | 📋 Planned |
-| NSSF monthly schedule report | 📋 Planned |
-| SDL monthly return report | 📋 Planned |
+| NSSF monthly schedule report | Excel review schedule available |
+| SDL monthly return report | Excel review schedule available |
 | Payslip PDF (TRA format) | 📋 Planned |
 | Odoo 20 support | 📋 Sept 2026 |
 

@@ -47,7 +47,7 @@ Remittance: **30th of the following month.**
 
 ### SDL — Skills and Development Levy (VET Act s.14)
 
-- Rate: **4.5% of gross payroll**
+- Rate: **3.5% of gross payroll**
 - Employer only — not deducted from employee
 - Applies to employers with **10+ employees**
 - Remittance: **7th of the following month** with SDL return
@@ -112,7 +112,7 @@ Basic = Contract Wage × (Worked Days / Total Days)
 | TZ_HESLB | HESLB Loan Repayment | Deduction | ✅ |
 | TZ_LOAN_DED | Loan / Advance Recovery | Deduction | ✅ |
 | TZ_NSSF_ER | NSSF Employer 10% | Employer Cost | ❌ |
-| TZ_SDL | SDL Employer 4.5% | Employer Cost | ❌ |
+| TZ_SDL | SDL Employer 3.5% | Employer Cost | ❌ |
 | TZ_WCF | WCF Levy | Employer Cost | ❌ |
 | TZ_NET | Net Pay | Net | ✅ |
 

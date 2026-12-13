@@ -1,0 +1,34 @@
+# Monthly NSSF and SDL review schedules
+
+This standalone Python tool turns a normalized Odoo payslip-line export into
+an Excel workbook with employee-level **NSSF** and **SDL** schedules,
+**Payslip Detail**, **Exceptions** and monthly **Control** totals.
+
+Export one row per payslip calculation line with these exact headers:
+
+```csv
+Company,Currency,Period End,State,Payslip,Employee ID,Employee,NSSF Number,Rule Code,Total
+Demo Company,TZS,2026-06-30,done,DEMO-001,E001,Demo Employee,NSSF-DEMO,TZ_GROSS,1000000
+Demo Company,TZS,2026-06-30,done,DEMO-001,E001,Demo Employee,NSSF-DEMO,TZ_NSSF_EE,-100000
+Demo Company,TZS,2026-06-30,done,DEMO-001,E001,Demo Employee,NSSF-DEMO,TZ_NSSF_ER,100000
+Demo Company,TZS,2026-06-30,done,DEMO-001,E001,Demo Employee,NSSF-DEMO,TZ_SDL,35000
+```
+
+Select the company and month. The tool includes `done` and `paid` payslips by
+period end and uses the rule totals recorded on each payslip. Export the source
+totals with their original signs, including signed reversals. For the employee
+NSSF rule, the tool reverses the deduction sign for presentation. A missing
+rule is flagged and its amount remains blank in Payslip Detail. Resolve
+exceptions before using employee or control totals.
+
+```sh
+python -m pip install XlsxWriter
+python reporting/prepare_monthly_statutory.py payslip-lines.csv monthly-schedules.xlsx \
+  --company "Demo Company" --month 2026-06
+```
+
+Check these schedules against the payroll register and the NSSF and SDL
+liability accounts, including any manual adjustments. Payroll Gross is the
+gross rule output. Verify the applicable statutory base, employer eligibility
+and any exceptions separately. These are review workpapers. The live filing
+templates and an Enterprise payslip export remain to be validated.

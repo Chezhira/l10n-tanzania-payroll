@@ -15,7 +15,7 @@ FIELDS = ("Company", "Currency", "Period End", "State", "Payslip", "Employee ID"
 RULES = ("TZ_GROSS", "TZ_NSSF_EE", "TZ_NSSF_ER", "TZ_SDL")
 
 
-def read_payslips(path, company, month):
+def read_payslips(path, company, period, *, rules=RULES, annual=False):
     slips = {}
     with path.open(encoding="utf-8-sig", newline="") as source:
         reader = csv.DictReader(source, strict=True)
@@ -30,7 +30,7 @@ def read_payslips(path, company, month):
                 continue
             try:
                 end = date.fromisoformat(row["Period End"])
-                if (end.year, end.month) != (month.year, month.month):
+                if end.year != period.year or (not annual and end.month != period.month):
                     continue
                 if row["Currency"] != "TZS":
                     raise ValueError("expected TZS payslip totals")
@@ -42,7 +42,7 @@ def read_payslips(path, company, month):
                 if existing != identity:
                     raise ValueError(f"conflicting metadata for payslip {slip}")
                 rule = row["Rule Code"]
-                if rule not in RULES:
+                if rule not in rules:
                     continue
                 amount = Decimal(row["Total"])
                 if not amount.is_finite():
@@ -53,7 +53,7 @@ def read_payslips(path, company, month):
             except (ValueError, InvalidOperation) as error:
                 raise ValueError(f"Line {reader.line_num}: {error}") from error
     if not slips:
-        raise ValueError("no confirmed payslips found for the selected company and month")
+        raise ValueError("no confirmed payslips found for the selected company and period")
     return slips
 
 

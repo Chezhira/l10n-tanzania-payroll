@@ -14,8 +14,7 @@
                             <field name="tz_transport_allowance"/>
                         </group>
                         <group string="Statutory Rates">
-                            <field name="tz_wcf_rate"
-                                   help="Workers Compensation Fund rate. Default 0.5% (office). Set per industry."/>
+                            <field name="tz_wcf_rate"/>
                         </group>
                         <group string="HESLB Loan Deduction">
                             <field name="tz_heslb_active"

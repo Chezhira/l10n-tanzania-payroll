@@ -1,0 +1,12 @@
+Company,Currency,Period End,State,Payslip,Employee ID,Employee,NSSF Number,Rule Code,Total
+Demo,TZS,2026-12-31,done,S1,E1,Example Employee,DEMO1,TZ_BASIC,800000
+Demo,TZS,2026-12-31,done,S1,E1,Example Employee,DEMO1,TZ_HA,75000
+Demo,TZS,2026-12-31,done,S1,E1,Example Employee,DEMO1,TZ_TA,25000
+Demo,TZS,2026-12-31,done,S1,E1,Example Employee,DEMO1,TZ_OA,100000
+Demo,TZS,2026-12-31,done,S1,E1,Example Employee,DEMO1,TZ_GROSS,1000000
+Demo,TZS,2026-12-31,done,S1,E1,Example Employee,DEMO1,TZ_PAYE,-103000
+Demo,TZS,2026-12-31,done,S1,E1,Example Employee,DEMO1,TZ_NSSF_EE,-100000
+Demo,TZS,2026-12-31,done,S1,E1,Example Employee,DEMO1,TZ_NSSF_ER,100000
+Demo,TZS,2026-12-31,done,S1,E1,Example Employee,DEMO1,TZ_SDL,35000
+Demo,TZS,2026-12-31,done,S1,E1,Example Employee,DEMO1,TZ_WCF,4500
+Demo,TZS,2026-12-31,done,S1,E1,Example Employee,DEMO1,TZ_NET,797000

@@ -1,6 +1,6 @@
 {
     "name": "Tanzania - Payroll",
-    "version": "18.0.1.0.0",
+    "version": "18.0.1.1.0",
     "category": "Payroll/Localizations",
     "author": "Zahidah Murira",
     "website": "https://github.com/Chezhira/l10n-tanzania-payroll",
@@ -20,7 +20,7 @@ NSSF:
 - Remittance: 30th of following month
 
 WCF:
-- Industry-specific rate configured per contract
+- Basic pay and fixed monthly allowances, default 0.5%
 - Employer only
 
 HESLB:
@@ -44,8 +44,8 @@ Loans & Advances:
         "data/hr.payroll.structure.type.xml",
         "data/hr.payroll.structure.xml",
         "data/hr.salary.rule.xml",
-        "views/hr_contract_views.xml",
         "views/hr_loan_views.xml",
+        "views/hr_contract_views.xml",
         "views/hr_payslip_views.xml",
     ],
     "auto_install": False,

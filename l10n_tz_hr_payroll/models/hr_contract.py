@@ -10,11 +10,8 @@ class HrContract(models.Model):
     tz_wcf_rate = fields.Float(
         string="WCF Rate (%)",
         default=0.5,
-        help="Workers Compensation Fund rate for this employee's industry.\n"
-             "Default: 0.5% (clerical/office — low risk)\n"
-             "Manufacturing: ~1.0%\n"
-             "Construction/Mining: ~2.0%\n"
-             "Contact WCF Tanzania for exact industry classification.",
+        help="Employer WCF rate in percent. Tanzania Mainland reference rate is 0.5%. "
+             "Check any override against the applicable tariff. A blank or zero uses 0.5%.",
     )
 
     # ── HESLB ─────────────────────────────────────────────────────────

@@ -18,7 +18,8 @@ def lines(ref="S1", end="2026-12-31", company="Demo", state="done",
           currency="TZS", member="M1", factor=1, amounts=None):
     if amounts is None:
         amounts = dict(TZ_GROSS=1000000, TZ_NSSF_EE=-100000, TZ_NSSF_ER=100000,
-                       TZ_SDL=35000, TZ_PAYE=-103000)
+                       TZ_SDL=35000, TZ_PAYE=-103000, TZ_BASIC=1000000,
+                       TZ_NET=797000, TZ_WCF=5000)
     return [[company, currency, end, state, ref, "E1", "=Demo", member, rule, value * factor]
             for rule, value in amounts.items()]
 
@@ -62,8 +63,8 @@ class MonthlyControls(PayrollFixture):
             monthly.write_report(self.output, "Demo", MONTH, schedules)
 
     def test_missing_and_conflicting_evidence(self):
-        _, _, detail, errors = monthly.build_schedules(self.read(lines(member="")[:3]))
-        self.assertIsNone(detail[0][-1])
+        _, _, detail, *_, errors = monthly.build_schedules(self.read(lines(member="")[:3]))
+        self.assertIsNone(detail[0][8])
         self.assertIn("TZ_SDL", str(errors))
         self.assertIn("membership", str(errors))
         errors = monthly.build_schedules(self.read(lines() + lines("S2", member="M2")))[-1]

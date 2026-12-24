@@ -11,7 +11,7 @@
 
 ## Overview
 
-The payroll module targets Odoo 18. The [NSSF, SDL and PAYE review workbooks](reporting/README.md) are **ready for testing**. They run separately from Odoo against an exported CSV. They do not post journals or submit returns.
+The payroll module targets Odoo 18. The [WCF, NSSF, SDL, PAYE and journal review workbooks](reporting/README.md) are **ready for testing**. They run separately from Odoo against an exported CSV. They do not post journals or submit returns.
 
 ### Financial verification
 
@@ -26,7 +26,7 @@ Before using a workbook for a close, retain the following evidence privately.
 
 1. Export finalized payslip lines from a test company. Record the company, period, currency, slip count and gross total. Verify that draft slips and other companies are excluded.
 2. Compare employee and employer contributions and SDL to the source payroll register. Reconcile monthly and annual PAYE to individual slips, including terminations and reversals. Investigate missing rules, duplicated lines and conflicting membership details.
-3. Tie each liability to the posted journal and explain differences to remittance records. Record the reviewer, tested revision and unresolved amounts. A separate monthly WCF schedule and statutory filing templates are still outstanding.
+3. Tie each liability to the posted journal and explain differences to remittance records. Record the reviewer, tested revision and unresolved amounts. Statutory filing templates and live journal evidence remain outstanding.
 
 Never commit staff data, exports or generated payroll workbooks.
 
@@ -70,12 +70,13 @@ Remittance: **30th of the following month.**
 
 ---
 
-### WCF — Workers Compensation Fund (WCF Act Cap 263)
+### WCF — Workers Compensation Fund
 
-- Rate configured **per employee contract** (industry-specific)
-- Default: **0.5%** (clerical/office)
-- Manufacturing: ~1.0% | Construction/Mining: ~2.0%
-- Employer only
+The [Fund's guidance for Mainland Tanzania](https://www.wcf.go.tz/announcements/contribution-rate-is-5-for-government-and-private-sector) specifies an employer contribution of 0.5% on basic pay and regular fixed allowances. The employee's take-home pay excludes this employer cost. Review existing contract overrides before testing an upgrade.
+
+- Regular pay includes the prorated basic amount, fixed housing and fixed transport. The ad hoc bonus input is excluded.
+- Final pay includes a separate employer contribution on final basic pay. Confirm there is no overlap with regular pay and check for any recurring allowances outside this structure.
+- Export hidden employer rules as well as visible lines. [Run the synthetic example](reporting/README.md) to compare employees, payroll and the accounting entry.
 
 ---
 
@@ -132,23 +133,27 @@ Basic = Contract Wage × (Worked Days / Total Days)
 | TZ_WCF | WCF Levy | Employer Cost | ❌ |
 | TZ_NET | Net Pay | Net | ✅ |
 
-Termination structure: TZ_TERM_BASIC, TZ_TERM_NOTICE, TZ_TERM_LEAVE, TZ_TERM_SEV, TZ_TERM_PAYE, TZ_TERM_NET.
+Termination structure: TZ_TERM_BASIC, TZ_TERM_NOTICE, TZ_TERM_LEAVE, TZ_TERM_SEV, TZ_TERM_PAYE, TZ_TERM_WCF, TZ_TERM_NET.
 
 ---
 
 ## Accounting Integration
 
-All rules post automatically to `l10n_tz` accounts:
+The following are expected accounting movements for positive payroll. Employee deductions have negative rule totals, so the journal direction reverses the rule's configured debit and credit fields. The verifier checks the exported journal independently.
 
-| Rule | Debit | Credit |
-|------|-------|--------|
-| TZ_PAYE | 21210001 PAYE Payable | 52010001 Salaries |
-| TZ_NSSF_EE | 21220001 NSSF Payable | 52010001 Salaries |
-| TZ_HESLB | 21250001 HESLB Payable | 52010001 Salaries |
-| TZ_LOAN_DED | 11020001 Staff Loans | 52010001 Salaries |
-| TZ_NSSF_ER | 52030001 NSSF Employer Exp | 21220001 NSSF Payable |
-| TZ_SDL | 52050001 SDL Expense | 21240001 SDL Payable |
-| TZ_WCF | 52040001 WCF Levy | 21230001 WCF Payable |
+| Component | Debit | Credit |
+|---|---|---|
+| Gross earnings | 52010001 Salaries | Split across net pay and employee deductions below |
+| Net pay | Included in gross debit | Company salary payable account |
+| PAYE including termination | Included in gross debit | 21210001 |
+| Employee NSSF | Included in gross debit | 21220001 |
+| HESLB | Included in gross debit | 21250001 |
+| Loan recovery | Included in gross debit | 11020001 |
+| Employer NSSF | 52030001 | 21220001 |
+| SDL | 52050001 | 21240001 |
+| Regular and final WCF | 52040001 | 21230001 |
+
+**Configuration check** — The packaged net rules have no fixed salary payable mapping. Verify the salary expense and net payable configuration for both structures in your test company. Supply the actual payable code to the checker. A balanced move alone cannot prove that net salary, employer costs and liabilities were posted correctly.
 
 ---
 
@@ -169,7 +174,7 @@ Install `l10n_tz` first: https://github.com/Chezhira/l10n-tanzania
 
 For each employee contract, set on the **Tanzania Statutory** tab:
 
-- **WCF Rate (%)** — industry rate (default 0.5%)
+- **WCF Rate (%)** — employer rate (default 0.5%)
 - **Housing Allowance** — monthly TZS amount if applicable
 - **Transport Allowance** — monthly TZS amount if applicable
 - **HESLB Loan Active** — tick + enter monthly deduction amount
@@ -178,7 +183,7 @@ For loans and advances: Payroll → Loans & Advances → New
 
 ---
 
-## Monthly NSSF and SDL and annual PAYE schedules
+## Payroll review workbooks
 
 See the [payroll reporting tools](reporting/README.md) for monthly and annual Excel schedules built from confirmed payslip lines.
 
@@ -195,7 +200,7 @@ After each payroll run:
 
 ## Version compatibility
 
-The payroll manifest on `main` targets Odoo 18.0.1.0.0. Live journal posting, Enterprise export compatibility and other Odoo versions still require verification.
+The payroll manifest on `main` targets Odoo 18.0.1.1.0. Live journal posting, Enterprise export compatibility and other Odoo versions still require verification.
 
 ---
 
@@ -204,6 +209,7 @@ The payroll manifest on `main` targets Odoo 18.0.1.0.0. Live journal posting, En
 | Feature | Status |
 |---------|--------|
 | PAYE + LWOP + Loans/Advances | ✅ Complete |
+| WCF and payroll journal checks | Excel working paper ready for testing |
 | Annual PAYE reconciliation | Excel working paper ready for testing |
 | NSSF monthly schedule report | Excel working paper ready for testing |
 | SDL monthly return report | Excel working paper ready for testing |

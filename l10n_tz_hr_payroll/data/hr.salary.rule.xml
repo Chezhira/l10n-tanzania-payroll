@@ -270,10 +270,7 @@ Recovery lines are created automatically on payslip confirmation.</field>
             <field name="condition_select">none</field>
             <field name="amount_select">code</field>
             <field name="amount_python_compute">
-wcf_rate = (contract.tz_wcf_rate / 100.0) if contract.tz_wcf_rate else 0.005
-# Fixed contract allowances are already paid under TZ_HA and TZ_TA.
-eligible = categories['TZ_BASIC'] + contract.tz_housing_allowance + contract.tz_transport_allowance
-result = round(eligible * wcf_rate, 2)
+result = contract._tz_wcf_amount(categories['TZ_BASIC'])
 </field>
             <field name="appears_on_payslip">never</field>
             <field name="account_debit" ref="l10n_tz.account_account_520400"/>
@@ -398,8 +395,7 @@ result = -round(paye, 2)
             <field name="condition_select">none</field>
             <field name="amount_select">code</field>
             <field name="amount_python_compute">
-wcf_rate = (contract.tz_wcf_rate / 100.0) if contract.tz_wcf_rate else 0.005
-result = round(categories['TZ_BASIC'] * wcf_rate, 2)
+result = contract._tz_wcf_amount(categories['TZ_BASIC'], final_pay=True)
 </field>
             <field name="appears_on_payslip">never</field>
             <field name="account_debit" ref="l10n_tz.account_account_520400"/>

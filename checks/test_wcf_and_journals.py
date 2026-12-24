@@ -1,9 +1,11 @@
 """Independent payroll journal, population, and WCF regression cases."""
 import ast
+import importlib.util
 import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import MagicMock, patch
 from xml.etree import ElementTree
 
 from openpyxl import load_workbook
@@ -16,9 +18,30 @@ EXAMPLES = ROOT / "reporting" / "examples"
 ADDON = ROOT / "l10n_tz_hr_payroll"
 
 
+def make_contract(rate=0.5, housing=75000, transport=25000):
+    """Use the real contract calculation with only the ORM declarations stubbed."""
+    spec = importlib.util.spec_from_file_location("tz_contract", ADDON / "models/hr_contract.py")
+    module = importlib.util.module_from_spec(spec)
+    with patch.dict(sys.modules, {"odoo": SimpleNamespace(
+            fields=MagicMock(), models=SimpleNamespace(Model=SimpleNamespace))}):
+        spec.loader.exec_module(module)
+    return module.HrContract(tz_wcf_rate=rate, tz_housing_allowance=housing,
+                             tz_transport_allowance=transport, ensure_one=lambda: None)
+
+
 class ContributionTests(PayrollFixture):
     def schedules(self, rows):
         return monthly.build_schedules(monthly.read_payslips(self.export(rows), "Demo", MONTH))
+
+    def test_rounding_ties_and_invalid_rates(self):
+        contract = make_contract(housing=0, transport=0)
+        for base, target in [(999999, 5000), (-999999, -5000), (1000001, 5000.01)]:
+            amount = contract._tz_wcf_amount(base)
+            self.assertEqual(amount, target)
+            rows = lines(amounts={"TZ_BASIC": base, "TZ_GROSS": base, "TZ_WCF": amount})
+            self.assertEqual(self.schedules(rows)[3][0][-1], 0)
+        with self.assertRaisesRegex(ValueError, "WCF percentage"):
+            make_contract(rate=-0.5)._tz_wcf_amount(1000000)
 
     def test_missing_wcf_is_not_zero(self):
         data = self.schedules(lines() + [r for r in lines("S2") if r[-2] != "TZ_WCF"])
@@ -72,8 +95,7 @@ class ContributionTests(PayrollFixture):
             self.assertEqual(rule.findtext("field[@name='condition_select']"), "none")
             self.assertEqual(rule.findtext("field[@name='appears_on_payslip']"), "never")
             for rate in (0.5, 0.0):
-                env = {"contract": SimpleNamespace(tz_wcf_rate=rate, tz_housing_allowance=75000,
-                                                   tz_transport_allowance=25000),
+                env = {"contract": make_contract(rate),
                        "categories": {"TZ_BASIC": 800000, "TZ_GROSS": 1000000}}
                 exec(rule.findtext("field[@name='amount_python_compute']"),
                      {"__builtins__": {"round": round}}, env)

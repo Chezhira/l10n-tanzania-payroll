@@ -1,4 +1,6 @@
-from odoo import api, fields, models
+from decimal import Decimal, ROUND_HALF_UP
+
+from odoo import fields, models
 
 
 class HrContract(models.Model):
@@ -52,6 +54,19 @@ class HrContract(models.Model):
         compute="_compute_loan_balance",
         help="Total amount that will be deducted from next payslip for loans/advances.",
     )
+
+    def _tz_wcf_amount(self, basic, final_pay=False):
+        """Calculate the employer charge with one decimal rounding per slip."""
+        self.ensure_one()
+        eligible = Decimal(str(basic))
+        if not final_pay:
+            eligible += Decimal(str(self.tz_housing_allowance or 0))
+            eligible += Decimal(str(self.tz_transport_allowance or 0))
+        rate = Decimal(str(self.tz_wcf_rate or 0.5))
+        if not rate.is_finite() or not 0 < rate <= 100:
+            raise ValueError("Invalid WCF percentage on the employment contract")
+        levy = eligible * rate / 100
+        return float(levy.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
 
     def _compute_loan_balance(self):
         for contract in self:

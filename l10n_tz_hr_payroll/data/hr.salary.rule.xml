@@ -100,7 +100,7 @@ result = round(contract.wage * (worked / total), 2) if total else contract.wage
             <field name="amount_select">code</field>
             <field name="amount_python_compute">result = categories['TZ_BASIC'] + categories['TZ_ALW']</field>
             <field name="appears_on_payslip">always</field>
-            <field name="note">Total gross = Basic + all allowances. Base for PAYE, NSSF, SDL, WCF.</field>
+            <field name="note">Total gross = Basic + all allowances. Includes variable items excluded from the WCF base.</field>
         </record>
 
         <!-- ─── EMPLOYEE DEDUCTIONS ───────────────────────────────── -->
@@ -270,13 +270,12 @@ Recovery lines are created automatically on payslip confirmation.</field>
             <field name="condition_select">none</field>
             <field name="amount_select">code</field>
             <field name="amount_python_compute">
-wcf_rate = (contract.tz_wcf_rate / 100.0) if contract.tz_wcf_rate else 0.005
-result = round(categories['TZ_GROSS'] * wcf_rate, 2)
+result = contract._tz_wcf_amount(categories['TZ_BASIC'])
 </field>
             <field name="appears_on_payslip">never</field>
             <field name="account_debit" ref="l10n_tz.account_account_520400"/>
             <field name="account_credit" ref="l10n_tz.account_account_212300"/>
-            <field name="note">WCF levy — rate set per industry on employee contract. Default 0.5%.</field>
+            <field name="note">Employer WCF on basic salary and fixed monthly allowances. Excludes ad hoc TZ_OA.</field>
         </record>
 
         <!-- ─── NET PAY ───────────────────────────────────────────── -->
@@ -385,6 +384,23 @@ result = -round(paye, 2)
             <field name="appears_on_payslip">always</field>
             <field name="account_debit" ref="l10n_tz.account_account_212100"/>
             <field name="account_credit" ref="l10n_tz.account_account_520100"/>
+        </record>
+
+        <record id="l10n_tz_rule_term_wcf" model="hr.salary.rule">
+            <field name="name">WCF on Final Basic Pay (Employer)</field>
+            <field name="code">TZ_TERM_WCF</field>
+            <field name="sequence">220</field>
+            <field name="category_ids" eval="[(4, ref('l10n_tz_cat_employer_contribution'))]"/>
+            <field name="struct_id" ref="l10n_tz_structure_termination"/>
+            <field name="condition_select">none</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+result = contract._tz_wcf_amount(categories['TZ_BASIC'], final_pay=True)
+</field>
+            <field name="appears_on_payslip">never</field>
+            <field name="account_debit" ref="l10n_tz.account_account_520400"/>
+            <field name="account_credit" ref="l10n_tz.account_account_212300"/>
+            <field name="note">Check final basic pay against regular payroll. Review any recurring allowances omitted from the termination structure.</field>
         </record>
 
         <record id="l10n_tz_rule_term_net" model="hr.salary.rule">

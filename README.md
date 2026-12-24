@@ -1,8 +1,7 @@
-# l10n_tz_hr_payroll — Tanzania Payroll Localization for Odoo 18 & 19
+# l10n_tz_hr_payroll — Tanzania Payroll Localization for Odoo 18
 
 [![License: LGPL-3](https://img.shields.io/badge/License-LGPL_3-blue.svg)](https://www.gnu.org/licenses/lgpl-3.0)
 [![Odoo 18](https://img.shields.io/badge/Odoo-18.0-purple.svg)](https://www.odoo.com)
-[![Odoo 19](https://img.shields.io/badge/Odoo-19.0-purple.svg)](https://www.odoo.com)
 
 **Author:** Zahidah Murira
 **GitHub:** https://github.com/Chezhira
@@ -12,7 +11,24 @@
 
 ## Overview
 
-Tanzania statutory payroll compliance for Odoo 18 and 19, covering all major statutory bodies: **TRA, NSSF, WCF, and HESLB**. Posts payroll journals directly to the correct accounts in the companion `l10n_tz` chart of accounts.
+The payroll module targets Odoo 18. The [NSSF, SDL and PAYE review workbooks](reporting/README.md) are **ready for testing**. They run separately from Odoo against an exported CSV. They do not post journals or submit returns.
+
+### Financial verification
+
+[GitHub Actions](https://github.com/Chezhira/l10n-tanzania-payroll/actions/workflows/financial-controls.yml) tests synthetic payslip lines on pull requests and updates to main. To repeat the checks from the repository root, run the following commands in a virtual environment.
+
+```sh
+python -m pip install XlsxWriter==3.2.5 openpyxl==3.1.5
+python -m unittest discover -v -s checks
+```
+
+Before using a workbook for a close, retain the following evidence privately.
+
+1. Export finalized payslip lines from a test company. Record the company, period, currency, slip count and gross total. Verify that draft slips and other companies are excluded.
+2. Compare employee and employer contributions and SDL to the source payroll register. Reconcile monthly and annual PAYE to individual slips, including terminations and reversals. Investigate missing rules, duplicated lines and conflicting membership details.
+3. Tie each liability to the posted journal and explain differences to remittance records. Record the reviewer, tested revision and unresolved amounts. A separate monthly WCF schedule and statutory filing templates are still outstanding.
+
+Never commit staff data, exports or generated payroll workbooks.
 
 ---
 
@@ -162,7 +178,7 @@ For loans and advances: Payroll → Loans & Advances → New
 
 ---
 
-## Monthly NSSF and SDL Review Schedules
+## Monthly NSSF and SDL and annual PAYE schedules
 
 See the [payroll reporting tools](reporting/README.md) for monthly and annual Excel schedules built from confirmed payslip lines.
 
@@ -177,12 +193,9 @@ After each payroll run:
 
 ---
 
-## Version Compatibility
+## Version compatibility
 
-| Branch | Odoo Version | Status |
-|--------|-------------|--------|
-| `19.0` | Odoo 19 | ✅ Active |
-| `18.0` | Odoo 18 | ✅ Maintained |
+The payroll manifest on `main` targets Odoo 18.0.1.0.0. Live journal posting, Enterprise export compatibility and other Odoo versions still require verification.
 
 ---
 
@@ -191,11 +204,11 @@ After each payroll run:
 | Feature | Status |
 |---------|--------|
 | PAYE + LWOP + Loans/Advances | ✅ Complete |
-| Annual PAYE reconciliation | Excel review schedule available |
-| NSSF monthly schedule report | Excel review schedule available |
-| SDL monthly return report | Excel review schedule available |
+| Annual PAYE reconciliation | Excel working paper ready for testing |
+| NSSF monthly schedule report | Excel working paper ready for testing |
+| SDL monthly return report | Excel working paper ready for testing |
 | Payslip PDF (TRA format) | 📋 Planned |
-| Odoo 20 support | 📋 Sept 2026 |
+| Odoo 20 support | Unverified |
 
 ---
 

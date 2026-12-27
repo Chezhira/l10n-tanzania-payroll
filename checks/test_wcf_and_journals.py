@@ -43,6 +43,14 @@ class ContributionTests(PayrollFixture):
         with self.assertRaisesRegex(ValueError, "WCF percentage"):
             make_contract(rate=-0.5)._tz_wcf_amount(1000000)
 
+    def test_basis_and_invalid_rate(self):
+        contract = make_contract()
+        self.assertEqual(contract._tz_wcf_amount(1000000), 5500)
+        self.assertEqual(contract._tz_wcf_amount(1000000, final_pay=True), 5000)
+        self.assertEqual(make_contract(housing=0, transport=0)._tz_wcf_amount(1000000), 5000)
+        with self.assertRaises(ValueError):
+            make_contract(rate=101)._tz_wcf_amount(1000000)
+
     def test_missing_wcf_is_not_zero(self):
         data = self.schedules(lines() + [r for r in lines("S2") if r[-2] != "TZ_WCF"])
         self.assertIn("Missing employer WCF", str(data[-1]))

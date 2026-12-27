@@ -62,6 +62,8 @@ class HrContract(models.Model):
         if not final_pay:
             eligible += Decimal(str(self.tz_housing_allowance or 0))
             eligible += Decimal(str(self.tz_transport_allowance or 0))
+        if not eligible.is_finite():
+            raise ValueError("Invalid WCF base")
         rate = Decimal(str(self.tz_wcf_rate or 0.5))
         if not rate.is_finite() or not 0 < rate <= 100:
             raise ValueError("Invalid WCF percentage on the employment contract")
